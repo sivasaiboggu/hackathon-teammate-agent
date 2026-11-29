@@ -8,6 +8,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var SETTINGS_KEY = "htm-settings";
+  var LIVE_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  var DEFAULT_MODEL = "gemini-3.8-flash";
   var RUNS_KEY = "htm-runs";
   var MAX_RUNS = 20;
   var MAX_TREE_FILES = 200;
@@ -21,7 +23,12 @@
 
   // ---------- settings ----------
   function loadSettings() {
-    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); }
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {};
+      // A model saved before the 2.5 line was retired no longer works; fall back.
+      if (s.model && LIVE_MODELS.indexOf(s.model) === -1) s.model = DEFAULT_MODEL;
+      return s;
+    }
     catch (e) { return {}; }
   }
   function saveSettings(s) {
@@ -39,7 +46,7 @@
       el.classList.remove("has-key");
     }
     $("geminiKey").value = s.geminiKey || "";
-    $("geminiModel").value = s.model || "gemini-2.5-flash";
+    $("geminiModel").value = s.model || "gemini-3.8-flash";
   }
 
   // ---------- runs (localStorage) ----------
@@ -479,11 +486,11 @@
     var run = state.run;
     var btn = { readme: "polishReadmeBtn", script: "polishScriptBtn", deck: "polishDeckBtn" }[kind];
     $(btn).disabled = true;
-    setProgress("Asking Gemini (" + (settings.model || "gemini-2.5-flash") + ") to polish the " + kind + "…");
+    setProgress("Asking Gemini (" + (settings.model || "gemini-3.8-flash") + ") to polish the " + kind + "…");
     showError("");
     try {
       var res = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(settings.model || "gemini-2.5-flash") + ":generateContent?key=" + encodeURIComponent(settings.geminiKey),
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(settings.model || "gemini-3.8-flash") + ":generateContent?key=" + encodeURIComponent(settings.geminiKey),
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: geminiPrompt(kind, run.facts) }] }] }) }
       );
       if (res.status === 400 || res.status === 403) throw new Error("Gemini rejected the request (HTTP " + res.status + "). The key may be wrong or the model may not be enabled for it — check the key in Settings.");

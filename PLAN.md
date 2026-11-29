@@ -88,8 +88,8 @@ before they present.
   the sample repo, labelled "Pre-made sample".
 - Settings panel: paste a free Gemini API key (Google AI Studio), stored in
   `localStorage` only, never sent anywhere except Google's API. "Forget key"
-  clears it. A model picker defaults to `gemini-2.5-flash` (free tier,
-  `generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`).
+  clears it. A model picker defaults to `gemini-3.8-flash` (free tier,
+  `generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`).
 - With a key: "Polish with Gemini" buttons on each artefact, plus "Generate all
   with Gemini". The prompt includes only the extracted facts JSON — never the
   whole repo — and instructs the model to use only the listed files. AI-polished
@@ -122,7 +122,7 @@ No server database. Two stores, both local:
 }
 ```
 
-**Settings (localStorage `htm-settings`):** `{ "geminiKey": "…", "model": "gemini-2.5-flash" }`
+**Settings (localStorage `htm-settings`):** `{ "geminiKey": "…", "model": "gemini-3.8-flash" }`
 — the key is stored only here and is never written to a run.
 
 **Cached pre-made outputs (`outputs/`):** `cached-facts.json`, `cached-readme.md`,
@@ -178,7 +178,8 @@ index.html + styles.css + app.js        (UI, tabs, editing, export)
 - The pipeline stages run in the same order as the plan's LangGraph sequence
   (Summariser → README Writer → Demo Script + Deck Writer) and the summary is
   cached per run, so regenerating one artefact does not re-read the repo.
-- Verified versions (23 Nov 2026, web search): Gemini `gemini-2.5-flash`
+- Verified versions (Gemini model re-checked 29 Nov 2026 against Google AI
+  Studio's model docs): Gemini `gemini-3.8-flash`
   (free tier, REST `v1beta …:generateContent`), PptxGenJS **4.0.1** (25 Jun 2025,
   latest stable), marked **18.2.1** (16 Nov 2026). GitHub REST API v3 tree
   endpoint, unauthenticated.
